@@ -1,0 +1,16 @@
+services:
+  logger.channel.votacao:
+    parent: logger.channel_base
+    arguments: ['votacao']
+
+  votacao.gerenciador:
+    class: Drupal\votacao\GerenciadorDeVotacao
+    arguments:
+      - '@entity_type.manager'
+      - '@database'
+      - '@config.factory'
+      - '@flood'
+      - '@request_stack'
+      - '@cache_tags.invalidator'
+      - '@logger.channel.votacao'
+      - '@cache.default'

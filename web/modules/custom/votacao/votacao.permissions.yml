@@ -1,0 +1,11 @@
+administrar votacao:
+  title: 'Administrar votação'
+  description: 'Criar, editar e excluir perguntas e opções, e configurar a votação.'
+  restrict access: true
+votar em perguntas:
+  title: 'Votar em perguntas'
+  description: 'Registrar votos nas perguntas habilitadas.'
+ver resultados:
+  title: 'Ver resultados e relatórios de votação'
+acessar api votacao:
+  title: 'Acessar a API de votação'

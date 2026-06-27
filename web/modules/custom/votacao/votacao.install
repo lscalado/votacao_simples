@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * @file
+ * Instalação e schema do módulo Votação.
+ */
+
+/**
+ * Implements hook_schema().
+ *
+ * Tabela de contagem denormalizada para leitura rápida dos resultados,
+ * evitando COUNT(*) sobre a tabela de votos sob alto volume.
+ */
+function votacao_schema(): array {
+  $schema['votacao_contagem'] = [
+    'description' => 'Contagem agregada de votos por opção.',
+    'fields' => [
+      'opcao_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID da opção (votacao_opcao).',
+      ],
+      'pergunta_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID da pergunta (votacao_pergunta).',
+      ],
+      'votos' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Total de votos da opção.',
+      ],
+    ],
+    'primary key' => ['opcao_id'],
+    'indexes' => [
+      'pergunta' => ['pergunta_id'],
+    ],
+  ];
+
+  return $schema;
+}

@@ -1,0 +1,5 @@
+votacao.pergunta.adicionar:
+  title: 'Adicionar pergunta'
+  route_name: entity.votacao_pergunta.add_form
+  appears_on:
+    - entity.votacao_pergunta.collection

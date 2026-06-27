@@ -1,0 +1,5 @@
+votacao_habilitada: true
+exibir_resultados_padrao: true
+permitir_anonimo_padrao: false
+limite_votos_por_ip: 60
+janela_limite_segundos: 60

@@ -1,0 +1,19 @@
+votacao.configuracoes:
+  type: config_object
+  label: 'Configurações da votação'
+  mapping:
+    votacao_habilitada:
+      type: boolean
+      label: 'Votação habilitada globalmente'
+    exibir_resultados_padrao:
+      type: boolean
+      label: 'Exibir resultados por padrão em novas perguntas'
+    permitir_anonimo_padrao:
+      type: boolean
+      label: 'Permitir voto anônimo por padrão em novas perguntas'
+    limite_votos_por_ip:
+      type: integer
+      label: 'Limite de tentativas de voto por IP na janela'
+    janela_limite_segundos:
+      type: integer
+      label: 'Janela (segundos) para o limite de votos por IP'

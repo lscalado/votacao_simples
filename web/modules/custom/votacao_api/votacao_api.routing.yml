@@ -1,0 +1,44 @@
+votacao_api.perguntas:
+  path: '/api/votacao/perguntas'
+  defaults:
+    _controller: '\Drupal\votacao_api\Controller\ControladorDaApi::listar'
+  methods: [GET]
+  requirements:
+    _permission: 'acessar api votacao'
+    _format: 'json'
+  options:
+    _auth: ['basic_auth', 'cookie']
+
+votacao_api.pergunta:
+  path: '/api/votacao/perguntas/{uuid}'
+  defaults:
+    _controller: '\Drupal\votacao_api\Controller\ControladorDaApi::mostrar'
+  methods: [GET]
+  requirements:
+    _permission: 'acessar api votacao'
+    _format: 'json'
+  options:
+    _auth: ['basic_auth', 'cookie']
+
+votacao_api.voto:
+  path: '/api/votacao/perguntas/{uuid}/voto'
+  defaults:
+    _controller: '\Drupal\votacao_api\Controller\ControladorDaApi::votar'
+  methods: [POST]
+  requirements:
+    _permission: 'acessar api votacao,votar em perguntas'
+    _format: 'json'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    _auth: ['basic_auth', 'cookie']
+
+votacao_api.resultados:
+  path: '/api/votacao/perguntas/{uuid}/resultados'
+  defaults:
+    _controller: '\Drupal\votacao_api\Controller\ControladorDaApi::resultados'
+  methods: [GET]
+  requirements:
+    _permission: 'acessar api votacao'
+    _format: 'json'
+  options:
+    _auth: ['basic_auth', 'cookie']

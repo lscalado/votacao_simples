@@ -1,0 +1,8 @@
+name: Votação API
+type: module
+description: 'Endpoints REST manuais (sem JSON:API) para o sistema de votação.'
+package: Votação
+core_version_requirement: ^11
+dependencies:
+  - drupal:votacao
+  - drupal:basic_auth

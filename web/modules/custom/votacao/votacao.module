@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @file
+ * Ganchos do módulo Votação.
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Implements hook_entity_insert().
+ *
+ * Cria a linha de contagem agregada ao criar uma opção, permitindo
+ * incrementos atômicos posteriores sem corrida de "linha inexistente".
+ */
+function votacao_entity_insert(EntityInterface $entity): void {
+  if ($entity->getEntityTypeId() === 'votacao_opcao') {
+    \Drupal::database()->merge('votacao_contagem')
+      ->key('opcao_id', (int) $entity->id())
+      ->fields([
+        'pergunta_id' => (int) $entity->get('pergunta_id')->target_id,
+        'votos' => 0,
+      ])
+      ->execute();
+  }
+}
+
+/**
+ * Implements hook_entity_predelete().
+ *
+ * Mantém a integridade referencial em cascata (sem FKs nativas no Drupal):
+ * ao excluir uma pergunta, remove suas opções e votos; ao excluir uma opção,
+ * remove sua contagem agregada.
+ */
+function votacao_entity_predelete(EntityInterface $entity): void {
+  $etm = \Drupal::entityTypeManager();
+
+  if ($entity->getEntityTypeId() === 'votacao_pergunta') {
+    $armazenamento_opcao = $etm->getStorage('votacao_opcao');
+    $opcoes = $armazenamento_opcao->loadByProperties(['pergunta_id' => $entity->id()]);
+    if ($opcoes) {
+      $armazenamento_opcao->delete($opcoes);
+    }
+
+    $armazenamento_voto = $etm->getStorage('votacao_voto');
+    $votos = $armazenamento_voto->loadByProperties(['pergunta_id' => $entity->id()]);
+    if ($votos) {
+      $armazenamento_voto->delete($votos);
+    }
+  }
+  elseif ($entity->getEntityTypeId() === 'votacao_opcao') {
+    \Drupal::database()->delete('votacao_contagem')
+      ->condition('opcao_id', (int) $entity->id())
+      ->execute();
+  }
+}

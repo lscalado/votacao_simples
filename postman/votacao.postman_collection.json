@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Votação API",
+    "description": "Endpoints REST manuais do sistema de votação (Drupal 11). Autenticação por Basic Auth (sem CSRF) ou por cookie de sessão (exige header X-CSRF-Token no POST).\n\nA coleção é autoexecutável: 'Listar perguntas' preenche {{uuid}} e 'Obter pergunta + opções' preenche {{opcao}} automaticamente quando ainda estão com o valor padrão. Cada requisição tem testes de status. Rode com Postman ou: newman run postman/votacao.postman_collection.json --insecure --env-var base_url=https://votacaosimples.lndo.site",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://votacaosimples.lndo.site" },
+    { "key": "uuid", "value": "COLE-O-UUID-DA-PERGUNTA" },
+    { "key": "opcao", "value": "1" },
+    { "key": "username", "value": "eleitor" },
+    { "key": "password", "value": "senha123" },
+    { "key": "csrf_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Listar perguntas",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/votacao/perguntas?_format=json&pagina=0&por_pagina=20",
+          "host": ["{{base_url}}"],
+          "path": ["api", "votacao", "perguntas"],
+          "query": [
+            { "key": "_format", "value": "json" },
+            { "key": "pagina", "value": "0" },
+            { "key": "por_pagina", "value": "20" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('tem lista de dados', () => pm.expect(json.dados).to.be.an('array'));",
+              "// Encadeia o primeiro UUID se ainda estiver no valor padrão.",
+              "const uuidAtual = pm.collectionVariables.get('uuid');",
+              "if (json.dados.length && (!uuidAtual || uuidAtual.indexOf('COLE') === 0)) {",
+              "  pm.collectionVariables.set('uuid', json.dados[0].uuid);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obter pergunta + opções",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/votacao/perguntas/{{uuid}}?_format=json",
+          "host": ["{{base_url}}"],
+          "path": ["api", "votacao", "perguntas", "{{uuid}}"],
+          "query": [{ "key": "_format", "value": "json" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('tem uuid e opcoes', () => {",
+              "  pm.expect(json).to.have.property('uuid');",
+              "  pm.expect(json.opcoes).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('nao vaza auditoria', () => {",
+              "  const txt = pm.response.text();",
+              "  ['\"ip\"', '\"sessao\"', 'chave_eleitor'].forEach(c => pm.expect(txt).to.not.include(c));",
+              "});",
+              "// Encadeia o id da 1a opcao para o voto.",
+              "if (json.opcoes && json.opcoes.length) {",
+              "  pm.collectionVariables.set('opcao', String(json.opcoes[0].id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registrar voto (Basic Auth)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"opcao\": {{opcao}}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/votacao/perguntas/{{uuid}}/voto?_format=json",
+          "host": ["{{base_url}}"],
+          "path": ["api", "votacao", "perguntas", "{{uuid}}", "voto"],
+          "query": [{ "key": "_format", "value": "json" }]
+        },
+        "description": "Com Basic Auth não é necessário token CSRF. Respostas: 201 (ok), 403 (sem permissão/anônimo bloqueado), 409 (já votou), 422 (opção inválida), 429 (rate limit)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status documentado (201/403/409/422/429)', () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([201, 403, 409, 422, 429]);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "  pm.test('corpo de sucesso', () => pm.expect(pm.response.json().sucesso).to.eql(true));",
+              "} else {",
+              "  pm.test('erro com codigo', () => pm.expect(pm.response.json().erro).to.have.property('codigo'));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resultados",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/votacao/perguntas/{{uuid}}/resultados?_format=json",
+          "host": ["{{base_url}}"],
+          "path": ["api", "votacao", "perguntas", "{{uuid}}", "resultados"],
+          "query": [{ "key": "_format", "value": "json" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 (visivel) ou 403 (oculto)', () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  pm.test('tem total e opcoes', () => {",
+              "    pm.expect(json).to.have.property('total');",
+              "    pm.expect(json.opcoes).to.be.an('array');",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[Cookie] Obter token CSRF",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/session/token",
+          "host": ["{{base_url}}"],
+          "path": ["session", "token"]
+        },
+        "description": "Use após autenticar por cookie (POST /user/login). Salve o valor na variável csrf_token."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('token nao vazio', () => pm.expect(pm.response.text()).to.have.length.above(0));",
+              "pm.collectionVariables.set('csrf_token', pm.response.text());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[Cookie] Registrar voto (com X-CSRF-Token)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"opcao\": {{opcao}}\n}" },
+        "url": {
+          "raw": "{{base_url}}/api/votacao/perguntas/{{uuid}}/voto?_format=json",
+          "host": ["{{base_url}}"],
+          "path": ["api", "votacao", "perguntas", "{{uuid}}", "voto"],
+          "query": [{ "key": "_format", "value": "json" }]
+        },
+        "description": "Fluxo por cookie: o POST sem o header X-CSRF-Token retorna 403. Requer sessão (login por cookie) e que a pergunta permita o eleitor atual."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status documentado (201/403/409/422/429)', () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([201, 403, 409, 422, 429]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

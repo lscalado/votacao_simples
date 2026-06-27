@@ -1,0 +1,27 @@
+votacao.admin:
+  title: 'Votação'
+  description: 'Gerenciar perguntas, resultados e configurações de votação.'
+  route_name: votacao.admin
+  parent: system.admin
+  weight: -5
+
+votacao.admin.perguntas:
+  title: 'Perguntas'
+  description: 'Cadastrar e editar perguntas e suas opções.'
+  route_name: entity.votacao_pergunta.collection
+  parent: votacao.admin
+  weight: 0
+
+votacao.admin.relatorios:
+  title: 'Relatórios'
+  description: 'Acompanhar os resultados da votação.'
+  route_name: votacao.relatorios
+  parent: votacao.admin
+  weight: 10
+
+votacao.admin.configuracoes:
+  title: 'Configurações'
+  description: 'Habilitar/desabilitar votação e definir padrões.'
+  route_name: votacao.configuracoes
+  parent: votacao.admin
+  weight: 20

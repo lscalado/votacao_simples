@@ -1,0 +1,10 @@
+name: Votação
+type: module
+description: 'Sistema de votação simples com perguntas, opções e votos em entidades de conteúdo customizadas (sem node).'
+package: Votação
+core_version_requirement: ^11
+dependencies:
+  - drupal:image
+  - drupal:text
+  - drupal:user
+  - drupal:dblog

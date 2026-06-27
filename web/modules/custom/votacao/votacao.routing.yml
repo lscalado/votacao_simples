@@ -1,0 +1,72 @@
+votacao.admin:
+  path: '/admin/votacao'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Votação'
+  requirements:
+    _permission: 'administrar votacao+ver resultados'
+
+votacao.configuracoes:
+  path: '/admin/votacao/configuracoes'
+  defaults:
+    _form: '\Drupal\votacao\Form\FormularioDeConfiguracoes'
+    _title: 'Configurações da votação'
+  requirements:
+    _permission: 'administrar votacao'
+
+votacao.relatorios:
+  path: '/admin/votacao/relatorios'
+  defaults:
+    _controller: '\Drupal\votacao\Controller\ControladorDeRelatorios::visaoGeral'
+    _title: 'Relatórios de votação'
+  requirements:
+    _permission: 'ver resultados'
+
+votacao.relatorios.detalhe:
+  path: '/admin/votacao/relatorios/{votacao_pergunta}'
+  defaults:
+    _controller: '\Drupal\votacao\Controller\ControladorDeRelatorios::detalhe'
+    _title: 'Detalhe do relatório'
+  requirements:
+    _permission: 'ver resultados'
+  options:
+    parameters:
+      votacao_pergunta:
+        type: 'entity:votacao_pergunta'
+
+votacao.relatorios.csv:
+  path: '/admin/votacao/relatorios/{votacao_pergunta}/csv'
+  defaults:
+    _controller: '\Drupal\votacao\Controller\ControladorDeRelatorios::exportarCsv'
+  requirements:
+    _permission: 'ver resultados'
+  options:
+    parameters:
+      votacao_pergunta:
+        type: 'entity:votacao_pergunta'
+
+votacao.pergunta.ver:
+  path: '/votacao/{votacao_pergunta}'
+  defaults:
+    _controller: '\Drupal\votacao\Controller\ControladorDeVotacao::ver'
+    _title_callback: '\Drupal\votacao\Controller\ControladorDeVotacao::titulo'
+  requirements:
+    _permission: 'votar em perguntas'
+  options:
+    parameters:
+      votacao_pergunta:
+        type: 'entity:votacao_pergunta'
+
+# Fallback de teste: limpa o voto da conta atual para refazer o fluxo.
+# Restrito a quem administra a votação e protegido por token CSRF.
+votacao.pergunta.limpar_voto:
+  path: '/votacao/{votacao_pergunta}/limpar-meu-voto'
+  defaults:
+    _controller: '\Drupal\votacao\Controller\ControladorDeVotacao::limparMeuVoto'
+  requirements:
+    _permission: 'administrar votacao'
+    _csrf_token: 'TRUE'
+  options:
+    parameters:
+      votacao_pergunta:
+        type: 'entity:votacao_pergunta'
