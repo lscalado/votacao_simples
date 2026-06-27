@@ -123,6 +123,21 @@ lando drush cr
 lando drush php:script scripts/seed_exemplos.php
 ```
 
+O dump incluído em `db/dump.sql.gz` já traz um site configurado. Para entrar na
+administração, use a conta padrão do usuário 1:
+
+| Campo    | Valor      |
+|----------|------------|
+| Usuário  | `leonardo` |
+| Senha    | `calado`   |
+
+Acesse `https://votacaosimples.lndo.site/user/login` (ou a URL que o
+`lando info` mostrar) e faça login com essas credenciais. Quem preferir um link
+de uso único pode gerar um com `lando drush uli --name=leonardo`. Esse usuário
+só existe no caminho 3a (importação do dump); se você instalar do zero pelo
+passo 3b, crie uma conta administrativa durante o `site:install` ou com
+`lando drush user:create`.
+
 O `web/sites/default/settings.php` já vem versionado e configurado com as
 credenciais do serviço MySQL do Lando (banco, usuário e senha `drupal11`, host
 `database`), que só resolvem dentro dos contêineres. A importação usa
